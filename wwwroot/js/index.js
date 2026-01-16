@@ -60,17 +60,18 @@
             const button = document.createElement("button");
             button.type = "button";
             button.textContent = item.name;
+            button.className = "dropdown-item";
             button.addEventListener("click", () => {
                 onSelect(item);
-                container.classList.remove("open");
+                container.classList.remove("show");
             });
             container.appendChild(button);
         });
-        container.classList.toggle("open", items.length > 0);
+        container.classList.toggle("show", items.length > 0);
     }
 
     function hideSuggestions(container) {
-        container.classList.remove("open");
+        container.classList.remove("show");
     }
 
     let originTimer = null;

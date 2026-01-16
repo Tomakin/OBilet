@@ -4,28 +4,34 @@
     ViewData["Title"] = "Seferler";
 }
 
-<div class="page">
-    <section class="journey-header">
-        <a class="back-link" href="@Url.Action("Index", "Home")">← Aramaya dön</a>
-        <h1>@Model.Header</h1>
-        <div class="journey-date">@Model.DisplayDate</div>
-    </section>
+<nav class="navbar navbar-dark bg-primary">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="@Url.Action("Index", "Home")">←</a>
+        <div class="text-white">
+            <div class="fw-semibold">@Model.Header</div>
+            <div class="small">@Model.DisplayDate</div>
+        </div>
+    </div>
+</nav>
 
+<div class="container py-3">
     @if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
     {
-        <div class="card">
-            <div class="alert">@Model.ErrorMessage</div>
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <div class="alert alert-danger mb-0">@Model.ErrorMessage</div>
+            </div>
         </div>
     }
     else if (Model.Journeys.Count == 0)
     {
-        <div class="card">
-            <div class="empty-state">Sefer bulunamadı.</div>
+        <div class="card shadow-sm">
+            <div class="card-body text-center text-muted">Sefer bulunamadı.</div>
         </div>
     }
     else
     {
-        <section class="journey-list">
+        <section class="row justify-content-center g-3">
             @foreach (var item in Model.Journeys)
             {
                 var journey = item.Journey;
@@ -43,25 +49,29 @@
                     ? $"https://www.obilet.com/seferler/{Model.OriginId}-{Model.DestinationId}/{Model.Date}/{journeyId}"
                     : string.Empty;
 
-                <article class="journey-card">
-                    <div class="journey-main">
-                        <div class="journey-time">@departure → @arrival</div>
-                        <div class="journey-route">@(
-                            item.OriginLocation ?? journey.Origin
-                        ) - @(
-                            item.DestinationLocation ?? journey.Destination
-                        )</div>
-                    </div>
-                    <div class="journey-price">@price @currency</div>
-                    @if (journeyId.HasValue)
-                    {
-                        <a class="secondary-button" href="@purchaseUrl" target="_blank" rel="noopener">Detay / Satın Al</a>
-                    }
-                    else
-                    {
-                        <span class="secondary-button disabled">Detay / Satın Al</span>
-                    }
-                </article>
+                <div class="col-11 col-md-10">
+                    <article class="card border-0 shadow-sm rounded-4">
+                        <div class="card-body">
+                            <div class="fw-semibold">@departure → @arrival</div>
+                            <div class="text-secondary small mb-2">@(
+                                item.OriginLocation ?? journey.Origin
+                            ) - @(
+                                item.DestinationLocation ?? journey.Destination
+                            )</div>
+                            <div class="mb-3">
+                                <span class="badge bg-danger rounded-pill px-3 py-2">@price @currency</span>
+                            </div>
+                            @if (journeyId.HasValue)
+                            {
+                                <a class="btn btn-outline-primary btn-sm w-100 rounded-pill" href="@purchaseUrl" target="_blank" rel="noopener">Detay / Satın Al</a>
+                            }
+                            else
+                            {
+                                <span class="btn btn-outline-secondary btn-sm w-100 rounded-pill disabled">Detay / Satın Al</span>
+                            }
+                        </div>
+                    </article>
+                </div>
             }
         </section>
     }

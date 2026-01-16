@@ -9,56 +9,67 @@
     var defaultDestinationName = Model.DefaultDestination?.Name ?? string.Empty;
 }
 
-<div class="page">
-    <section class="hero">
-        <div class="brand">oBilet</div>
-        <h1>Otobüs bileti ara</h1>
-        <p>Hızlıca seferleri bulun ve karşılaştırın.</p>
+<nav class="navbar navbar-dark bg-primary">
+    <div class="container-fluid">
+        <span class="navbar-brand mb-0 h1">oBilet</span>
+    </div>
+</nav>
+
+<div class="container py-4">
+    <section class="mb-3">
+        <h1 class="h4 mb-1">Otobüs bileti ara</h1>
+        <p class="text-muted mb-0">Hızlıca seferleri bulun ve karşılaştırın.</p>
     </section>
 
-    <section class="card">
-        @if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
-        {
-            <div class="alert">@Model.ErrorMessage</div>
-        }
+    <section class="card shadow-sm">
+        <div class="card-body">
+            @if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+            {
+                <div class="alert alert-danger">@Model.ErrorMessage</div>
+            }
 
-        <form id="search-form" class="search-form" novalidate>
-            <input type="hidden" id="origin-id" value="@defaultOriginId" />
-            <input type="hidden" id="destination-id" value="@defaultDestinationId" />
+            <form id="search-form" class="row g-3" novalidate>
+                <input type="hidden" id="origin-id" value="@defaultOriginId" />
+                <input type="hidden" id="destination-id" value="@defaultDestinationId" />
 
-            <div class="field-group">
-                <label for="origin-input">Nereden</label>
-                <div class="autocomplete">
-                    <input id="origin-input" type="text" autocomplete="off" placeholder="Şehir veya ilçe" value="@defaultOriginName" />
-                    <div class="suggestions" id="origin-suggestions" aria-live="polite"></div>
+                <div class="col-5">
+                    <label class="form-label text-primary" for="origin-input">Nereden</label>
+                    <div class="dropdown w-100 position-relative">
+                        <input id="origin-input" class="form-control" type="text" autocomplete="off" placeholder="Şehir veya ilçe" value="@defaultOriginName" />
+                        <div class="dropdown-menu w-100" id="origin-suggestions" aria-live="polite"></div>
+                    </div>
                 </div>
-            </div>
 
-            <button type="button" id="swap-button" class="swap-button" aria-label="Kalkış ve varışı değiştir">
-                ⇅
-            </button>
-
-            <div class="field-group">
-                <label for="destination-input">Nereye</label>
-                <div class="autocomplete">
-                    <input id="destination-input" type="text" autocomplete="off" placeholder="Şehir veya ilçe" value="@defaultDestinationName" />
-                    <div class="suggestions" id="destination-suggestions" aria-live="polite"></div>
+                <div class="col-2 d-flex align-items-end justify-content-center">
+                    <button type="button" id="swap-button" class="btn btn-outline-secondary rounded-circle" aria-label="Kalkış ve varışı değiştir">
+                        ⇅
+                    </button>
                 </div>
-            </div>
 
-            <div class="field-group">
-                <label for="departure-date">Tarih</label>
-                <input id="departure-date" type="date" value="@Model.DefaultDepartureDate" />
-                <div class="quick-buttons">
-                    <button type="button" id="today-button">Bugün</button>
-                    <button type="button" id="tomorrow-button">Yarın</button>
+                <div class="col-5">
+                    <label class="form-label text-primary" for="destination-input">Nereye</label>
+                    <div class="dropdown w-100 position-relative">
+                        <input id="destination-input" class="form-control" type="text" autocomplete="off" placeholder="Şehir veya ilçe" value="@defaultDestinationName" />
+                        <div class="dropdown-menu w-100" id="destination-suggestions" aria-live="polite"></div>
+                    </div>
                 </div>
-            </div>
 
-            <div id="validation-message" class="validation-message" role="alert"></div>
+                <div class="col-12">
+                    <label class="form-label text-primary" for="departure-date">Tarih</label>
+                    <input id="departure-date" class="form-control" type="date" value="@Model.DefaultDepartureDate" />
+                    <div class="d-flex gap-2 mt-2">
+                        <button type="button" id="today-button" class="btn btn-outline-secondary btn-sm">Bugün</button>
+                        <button type="button" id="tomorrow-button" class="btn btn-outline-secondary btn-sm">Yarın</button>
+                    </div>
+                </div>
 
-            <button type="submit" class="primary-button">Bileti Bul</button>
-        </form>
+                <div id="validation-message" class="col-12 text-danger small" role="alert"></div>
+
+                <div class="col-12">
+                    <button type="submit" class="btn btn-primary w-100">Bileti Bul</button>
+                </div>
+            </form>
+        </div>
     </section>
 </div>
 
