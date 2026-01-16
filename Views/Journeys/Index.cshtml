@@ -46,22 +46,24 @@
                 var currency = journey.Currency ?? "TL";
                 var journeyId = item.Id.HasValue && item.Id.Value > 0 ? item.Id : null;
                 var purchaseUrl = journeyId.HasValue
-                    ? $"https://www.obilet.com/seferler/{Model.OriginId}-{Model.DestinationId}/{Model.Date}/{journeyId}"
-                    : string.Empty;
+                ? $"https://www.obilet.com/seferler/{Model.OriginId}-{Model.DestinationId}/{Model.Date}/{journeyId}"
+                : string.Empty;
 
                 <div class="col-11 col-md-10">
                     <article class="card border-0 shadow-sm rounded-4">
                         <div class="card-body">
                             <div class="fw-semibold">@departure → @arrival</div>
-                            <div class="text-secondary small mb-2">@(
-                                item.OriginLocation ?? journey.Origin
-                            ) - @(
-                                item.DestinationLocation ?? journey.Destination
-                            )</div>
-                            <div class="mb-3">
-                                <span class="badge bg-danger rounded-pill px-3 py-2">@price @currency</span>
-                            </div>
-                            @if (journeyId.HasValue)
+                            <div class="text-secondary small mb-2">
+                                @(
+                                                        journey.Origin ?? item.OriginLocation
+                                                        ) - @(
+                                                        journey.Destination ?? item.DestinationLocation
+                                                        )
+                        </div>
+                        <div class="mb-3">
+                            <span class="badge bg-danger rounded-pill px-3 py-2">@price @currency</span>
+                        </div>
+                    @if (journeyId.HasValue)
                             {
                                 <a class="btn btn-outline-primary btn-sm w-100 rounded-pill" href="@purchaseUrl" target="_blank" rel="noopener">Detay / Satın Al</a>
                             }
