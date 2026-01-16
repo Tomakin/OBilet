@@ -1,0 +1,79 @@
+@model OBilet.Models.ViewModels.HomeIndexViewModel
+
+@{
+    ViewData["Title"] = "Otobüs Bileti";
+    var locationsJson = System.Text.Json.JsonSerializer.Serialize(Model.Locations);
+    var defaultOriginId = Model.DefaultOrigin?.Id ?? 0;
+    var defaultOriginName = Model.DefaultOrigin?.Name ?? string.Empty;
+    var defaultDestinationId = Model.DefaultDestination?.Id ?? 0;
+    var defaultDestinationName = Model.DefaultDestination?.Name ?? string.Empty;
+}
+
+<div class="page">
+    <section class="hero">
+        <div class="brand">oBilet</div>
+        <h1>Otobüs bileti ara</h1>
+        <p>Hızlıca seferleri bulun ve karşılaştırın.</p>
+    </section>
+
+    <section class="card">
+        @if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+        {
+            <div class="alert">@Model.ErrorMessage</div>
+        }
+
+        <form id="search-form" class="search-form" novalidate>
+            <input type="hidden" id="origin-id" value="@defaultOriginId" />
+            <input type="hidden" id="destination-id" value="@defaultDestinationId" />
+
+            <div class="field-group">
+                <label for="origin-input">Nereden</label>
+                <div class="autocomplete">
+                    <input id="origin-input" type="text" autocomplete="off" placeholder="Şehir veya ilçe" value="@defaultOriginName" />
+                    <div class="suggestions" id="origin-suggestions" aria-live="polite"></div>
+                </div>
+            </div>
+
+            <button type="button" id="swap-button" class="swap-button" aria-label="Kalkış ve varışı değiştir">
+                ⇅
+            </button>
+
+            <div class="field-group">
+                <label for="destination-input">Nereye</label>
+                <div class="autocomplete">
+                    <input id="destination-input" type="text" autocomplete="off" placeholder="Şehir veya ilçe" value="@defaultDestinationName" />
+                    <div class="suggestions" id="destination-suggestions" aria-live="polite"></div>
+                </div>
+            </div>
+
+            <div class="field-group">
+                <label for="departure-date">Tarih</label>
+                <input id="departure-date" type="date" value="@Model.DefaultDepartureDate" />
+                <div class="quick-buttons">
+                    <button type="button" id="today-button">Bugün</button>
+                    <button type="button" id="tomorrow-button">Yarın</button>
+                </div>
+            </div>
+
+            <div id="validation-message" class="validation-message" role="alert"></div>
+
+            <button type="submit" class="primary-button">Bileti Bul</button>
+        </form>
+    </section>
+</div>
+
+<script id="initial-locations" type="application/json">@Html.Raw(locationsJson)</script>
+<script id="default-values" type="application/json">
+@Html.Raw(System.Text.Json.JsonSerializer.Serialize(new
+{
+    defaultOriginId,
+    defaultOriginName,
+    defaultDestinationId,
+    defaultDestinationName,
+    defaultDepartureDate = Model.DefaultDepartureDate
+}))
+</script>
+
+@section Scripts {
+    <script src="~/js/index.js" asp-append-version="true"></script>
+}

@@ -1,0 +1,64 @@
+@model OBilet.Models.ViewModels.JourneyIndexViewModel
+
+@{
+    ViewData["Title"] = "Seferler";
+}
+
+<div class="page">
+    <section class="journey-header">
+        <a class="back-link" href="@Url.Action("Index", "Home")">← Aramaya dön</a>
+        <h1>@Model.Header</h1>
+        <div class="journey-date">@Model.DisplayDate</div>
+    </section>
+
+    @if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+    {
+        <div class="card">
+            <div class="alert">@Model.ErrorMessage</div>
+        </div>
+    }
+    else if (Model.Journeys.Count == 0)
+    {
+        <div class="card">
+            <div class="empty-state">Sefer bulunamadı.</div>
+        </div>
+    }
+    else
+    {
+        <section class="journey-list">
+            @foreach (var item in Model.Journeys)
+            {
+                var journey = item.Journey;
+                if (journey == null)
+                {
+                    continue;
+                }
+
+                var departure = journey.Departure?.ToString("HH:mm") ?? "--:--";
+                var arrival = journey.Arrival?.ToString("HH:mm") ?? "--:--";
+                var price = journey.Price?.Amount?.ToString("0.##") ?? "-";
+                var currency = journey.Price?.Currency ?? "TL";
+                var journeyId = item.Id.HasValue && item.Id.Value > 0 ? item.Id : null;
+                var purchaseUrl = journeyId.HasValue
+                    ? $"https://www.obilet.com/seferler/{Model.OriginId}-{Model.DestinationId}/{Model.Date}/{journeyId}"
+                    : string.Empty;
+
+                <article class="journey-card">
+                    <div class="journey-main">
+                        <div class="journey-time">@departure → @arrival</div>
+                        <div class="journey-route">@journey.OriginLocation - @journey.DestinationLocation</div>
+                    </div>
+                    <div class="journey-price">@price @currency</div>
+                    @if (journeyId.HasValue)
+                    {
+                        <a class="secondary-button" href="@purchaseUrl" target="_blank" rel="noopener">Detay / Satın Al</a>
+                    }
+                    else
+                    {
+                        <span class="secondary-button disabled">Detay / Satın Al</span>
+                    }
+                </article>
+            }
+        </section>
+    }
+</div>
