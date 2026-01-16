@@ -165,16 +165,12 @@
             return false;
         }
 
-        const originMatch = initialLocations.find((item) => String(item.id) === storedOriginId);
-        const destinationMatch = initialLocations.find((item) => String(item.id) === storedDestinationId);
-        if (!originMatch || !destinationMatch) {
-            return false;
-        }
-
         originIdInput.value = storedOriginId;
         destinationIdInput.value = storedDestinationId;
-        originInput.value = storedOriginName || originMatch.name || originInput.value;
-        destinationInput.value = storedDestinationName || destinationMatch.name || destinationInput.value;
+        const originMatch = initialLocations.find((item) => String(item.id) === storedOriginId);
+        const destinationMatch = initialLocations.find((item) => String(item.id) === storedDestinationId);
+        originInput.value = storedOriginName || originMatch?.name || originInput.value;
+        destinationInput.value = storedDestinationName || destinationMatch?.name || destinationInput.value;
         departureInput.value = storedDate;
         return true;
     }

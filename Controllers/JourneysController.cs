@@ -66,10 +66,10 @@ public class JourneysController : Controller
         }
 
         viewModel.Journeys = response.Data;
-        var firstJourney = viewModel.Journeys.FirstOrDefault()?.Journey;
-        if (firstJourney != null)
+        var firstItem = viewModel.Journeys.FirstOrDefault();
+        if (firstItem != null)
         {
-            viewModel.Header = $"{firstJourney.OriginLocation} - {firstJourney.DestinationLocation}";
+            viewModel.Header = $"{firstItem.OriginLocation ?? firstItem.Journey?.Origin} - {firstItem.DestinationLocation ?? firstItem.Journey?.Destination}";
         }
         else
         {

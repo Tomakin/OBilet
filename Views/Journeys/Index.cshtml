@@ -36,8 +36,8 @@
 
                 var departure = journey.Departure?.ToString("HH:mm") ?? "--:--";
                 var arrival = journey.Arrival?.ToString("HH:mm") ?? "--:--";
-                var price = journey.Price?.Amount?.ToString("0.##") ?? "-";
-                var currency = journey.Price?.Currency ?? "TL";
+                var price = journey.InternetPrice?.ToString("0.##") ?? "-";
+                var currency = journey.Currency ?? "TL";
                 var journeyId = item.Id.HasValue && item.Id.Value > 0 ? item.Id : null;
                 var purchaseUrl = journeyId.HasValue
                     ? $"https://www.obilet.com/seferler/{Model.OriginId}-{Model.DestinationId}/{Model.Date}/{journeyId}"
@@ -46,7 +46,11 @@
                 <article class="journey-card">
                     <div class="journey-main">
                         <div class="journey-time">@departure → @arrival</div>
-                        <div class="journey-route">@journey.OriginLocation - @journey.DestinationLocation</div>
+                        <div class="journey-route">@(
+                            item.OriginLocation ?? journey.Origin
+                        ) - @(
+                            item.DestinationLocation ?? journey.Destination
+                        )</div>
                     </div>
                     <div class="journey-price">@price @currency</div>
                     @if (journeyId.HasValue)
