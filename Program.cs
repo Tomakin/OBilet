@@ -19,7 +19,7 @@ builder.Services.AddHttpClient<ObiletClient>((serviceProvider, client) =>
 {
     var options = serviceProvider.GetRequiredService<Microsoft.Extensions.Options.IOptions<ObiletOptions>>().Value;
     client.BaseAddress = new Uri(options.BaseUrl);
-    client.DefaultRequestHeaders.Add("Authorization", options.AuthHeaderValue);
+    client.DefaultRequestHeaders.Add("Authorization", $"Basic {options.AuthHeaderValue}");
 });
 builder.Services.AddScoped<ObiletSessionProvider>();
 builder.Services.AddScoped<JourneyService>();
