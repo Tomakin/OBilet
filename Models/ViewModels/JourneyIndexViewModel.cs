@@ -1,5 +1,3 @@
-using OBilet.Models.Obilet;
-
 namespace OBilet.Models.ViewModels;
 
 public sealed class JourneyIndexViewModel
@@ -9,6 +7,6 @@ public sealed class JourneyIndexViewModel
     public string Date { get; set; } = string.Empty;
     public string DisplayDate { get; set; } = string.Empty;
     public string? Header { get; set; }
-    public List<JourneyListItemDto> Journeys { get; set; } = new();
+    public List<JourneyCardViewModel> Journeys { get; set; } = new();
     public string? ErrorMessage { get; set; }
 }

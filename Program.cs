@@ -22,6 +22,7 @@ builder.Services.AddHttpClient<ObiletClient>((serviceProvider, client) =>
     client.DefaultRequestHeaders.Add("Authorization", options.AuthHeaderValue);
 });
 builder.Services.AddScoped<ObiletSessionProvider>();
+builder.Services.AddScoped<JourneyService>();
 
 var app = builder.Build();
 

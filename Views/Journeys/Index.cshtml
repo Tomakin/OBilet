@@ -2,11 +2,13 @@
 
 @{
     ViewData["Title"] = "Seferler";
+    var retryUrl = Url.Action("Index", "Journeys", new { originId = Model.OriginId, destinationId = Model.DestinationId, date = Model.Date }) ?? string.Empty;
+    var backUrl = Url.Action("Index", "Home") ?? "/";
 }
 
 <nav class="navbar navbar-dark bg-primary">
     <div class="container-fluid">
-        <a class="navbar-brand" href="@Url.Action("Index", "Home")">←</a>
+        <a class="navbar-brand" href="@backUrl">←</a>
         <div class="text-white">
             <div class="fw-semibold">@Model.Header</div>
             <div class="small">@Model.DisplayDate</div>
@@ -15,55 +17,86 @@
 </nav>
 
 <div class="container py-3">
+    <div id="loading-state" class="text-center my-4">
+        <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Yükleniyor...</span>
+        </div>
+        <div class="text-muted mt-2">Seferler yükleniyor...</div>
+    </div>
+
     @if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
     {
         <div class="card shadow-sm">
-            <div class="card-body">
-                <div class="alert alert-danger mb-0">@Model.ErrorMessage</div>
+            <div class="card-body text-center">
+                <div class="alert alert-danger mb-3">@Model.ErrorMessage</div>
+                <div class="d-flex gap-2 justify-content-center">
+                    <a class="btn btn-primary" href="@retryUrl">Tekrar Dene</a>
+                    <a class="btn btn-outline-secondary" href="@backUrl">Geri Dön</a>
+                </div>
             </div>
         </div>
     }
     else if (Model.Journeys.Count == 0)
     {
         <div class="card shadow-sm">
-            <div class="card-body text-center text-muted">Sefer bulunamadı.</div>
+            <div class="card-body text-center text-muted">
+                <div class="mb-2">Sefer bulunamadı.</div>
+                <a class="btn btn-outline-secondary btn-sm" href="@backUrl">Geri Dön</a>
+            </div>
         </div>
     }
     else
     {
-        <section class="row justify-content-center g-3">
+        <section class="row justify-content-center g-3" id="content-state">
             @foreach (var item in Model.Journeys)
             {
-                var journey = item.Journey;
-                if (journey == null)
-                {
-                    continue;
-                }
-
-                var departure = journey.Departure?.ToString("HH:mm") ?? "--:--";
-                var arrival = journey.Arrival?.ToString("HH:mm") ?? "--:--";
-                var price = journey.InternetPrice?.ToString("0.##") ?? "-";
-                var currency = journey.Currency ?? "TL";
-                var journeyId = item.Id.HasValue && item.Id.Value > 0 ? item.Id : null;
-                var purchaseUrl = journeyId.HasValue
-                ? $"https://www.obilet.com/seferler/{Model.OriginId}-{Model.DestinationId}/{Model.Date}/{journeyId}"
-                : string.Empty;
+                var departure = item.Departure?.ToString("HH:mm") ?? "--:--";
+                var arrival = item.Arrival?.ToString("HH:mm") ?? "--:--";
+                var nextDay = OBilet.Models.ViewModels.JourneyHelpers.IsNextDay(item.Departure, item.Arrival);
+                var price = item.PriceAmount?.ToString("0.##") ?? "-";
+                var currency = item.PriceCurrency ?? "TL";
+                var purchaseUrl = OBilet.Models.ViewModels.JourneyHelpers.BuildObiletRedirectUrl(
+                    Model.OriginId,
+                    Model.DestinationId,
+                    Model.Date,
+                    item.JourneyId);
+                var logoUrl = OBilet.Models.ViewModels.JourneyHelpers.BuildPartnerLogoUrl(item.PartnerId);
+                var initials = OBilet.Models.ViewModels.JourneyHelpers.BuildPartnerInitials(item.PartnerName);
 
                 <div class="col-11 col-md-10">
                     <article class="card border-0 shadow-sm rounded-4">
                         <div class="card-body">
-                            <div class="fw-semibold">@departure → @arrival</div>
-                            <div class="text-secondary small mb-2">
-                                @(
-                                                        journey.Origin ?? item.OriginLocation
-                                                        ) - @(
-                                                        journey.Destination ?? item.DestinationLocation
-                                                        )
-                        </div>
-                        <div class="mb-3">
-                            <span class="badge bg-danger rounded-pill px-3 py-2">@price @currency</span>
-                        </div>
-                    @if (journeyId.HasValue)
+                            <div class="d-flex align-items-center gap-2 mb-2">
+                                <img src="@logoUrl"
+                                     alt="@item.PartnerName"
+                                     width="32"
+                                     height="32"
+                                     class="rounded-circle border"
+                                     onerror="this.classList.add('d-none'); this.nextElementSibling.classList.remove('d-none');" />
+                                <span class="badge rounded-circle bg-secondary text-white d-none d-inline-flex align-items-center justify-content-center p-3">
+                                    <span class="small">@initials</span>
+                                </span>
+                                <div class="small fw-semibold">@item.PartnerName</div>
+                            </div>
+
+                            <div class="fw-semibold">@departure → @arrival @if (nextDay) { <span class="text-danger small">(+1)</span> }</div>
+                            <div class="text-secondary small mb-2">@item.OriginName - @item.DestinationName</div>
+
+                            @if (item.Features.Count > 0)
+                            {
+                                <div class="d-flex flex-wrap gap-2 mb-3">
+                                    @foreach (var feature in item.Features.Take(6))
+                                    {
+                                        var featureUrl = OBilet.Models.ViewModels.JourneyHelpers.BuildFeatureIconUrl(feature.Id);
+                                        <img src="@featureUrl" alt="Feature @feature.Id" width="18" height="18" />
+                                    }
+                                </div>
+                            }
+
+                            <div class="mb-3">
+                                <span class="badge bg-danger rounded-pill px-3 py-2">@price @currency</span>
+                            </div>
+                            @if (!string.IsNullOrWhiteSpace(purchaseUrl))
                             {
                                 <a class="btn btn-outline-primary btn-sm w-100 rounded-pill" href="@purchaseUrl" target="_blank" rel="noopener">Detay / Satın Al</a>
                             }
@@ -78,3 +111,14 @@
         </section>
     }
 </div>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            var loading = document.getElementById("loading-state");
+            if (loading) {
+                loading.classList.add("d-none");
+            }
+        });
+    </script>
+}

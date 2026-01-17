@@ -1,6 +1,5 @@
 using System.Globalization;
 using Microsoft.AspNetCore.Mvc;
-using OBilet.Models.Obilet;
 using OBilet.Models.ViewModels;
 using OBilet.Services;
 
@@ -8,13 +7,11 @@ namespace OBilet.Controllers;
 
 public class JourneysController : Controller
 {
-    private readonly ObiletSessionProvider _sessionProvider;
-    private readonly ObiletClient _obiletClient;
+    private readonly JourneyService _journeyService;
 
-    public JourneysController(ObiletSessionProvider sessionProvider, ObiletClient obiletClient)
+    public JourneysController(JourneyService journeyService)
     {
-        _sessionProvider = sessionProvider;
-        _obiletClient = obiletClient;
+        _journeyService = journeyService;
     }
 
     [HttpGet("/journeys")]
@@ -46,30 +43,18 @@ public class JourneysController : Controller
             return View(viewModel);
         }
 
-        ApiResponse<List<JourneyListItemDto>>? response;
-        try
+        var result = await _journeyService.GetJourneysAsync(HttpContext, originId, destinationId, departureDate);
+        if (!result.IsSuccess)
         {
-            response = await _sessionProvider.ExecuteWithSessionAsync(
-                HttpContext,
-                session => _obiletClient.GetJourneysAsync(session, originId, destinationId, departureDate));
-        }
-        catch
-        {
-            viewModel.ErrorMessage = "Seferler yüklenemedi. Lütfen tekrar deneyin.";
+            viewModel.ErrorMessage = result.ErrorMessage ?? "Seferler yüklenemedi. Lütfen tekrar deneyin.";
             return View(viewModel);
         }
 
-        if (response?.Data == null)
-        {
-            viewModel.ErrorMessage = "Seferler yüklenemedi. Lütfen tekrar deneyin.";
-            return View(viewModel);
-        }
-
-        viewModel.Journeys = response.Data;
+        viewModel.Journeys = result.Journeys;
         var firstItem = viewModel.Journeys.FirstOrDefault();
         if (firstItem != null)
         {
-            viewModel.Header = $"{firstItem.OriginLocation ?? firstItem.Journey?.Origin} - {firstItem.DestinationLocation ?? firstItem.Journey?.Destination}";
+            viewModel.Header = $"{firstItem.OriginName} - {firstItem.DestinationName}";
         }
         else
         {
